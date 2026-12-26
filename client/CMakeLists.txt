@@ -7,6 +7,8 @@ find_package(OpenGL REQUIRED)
 add_executable(b166_client
     src/main.cpp
     src/assets/JarReader.cpp
+    src/gfx/ShaderProgram.cpp
+    src/gfx/Tessellator.cpp
 )
 
 target_include_directories(b166_client

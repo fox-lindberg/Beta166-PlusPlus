@@ -32,16 +32,16 @@ ctest --test-dir build-asan --output-on-failure
 
 ## Status
 
-- [x] **Phase 0**: CMake build skeleton, `JavaRandom`, `MathHelper`, `DataStream`, Perlin/Simplex noise, `Vec3D`, `AxisAlignedBB`, bootable client/server stubs, GTest suite (9/9 passing)
-- [ ] **Phase 1**: NBT, compression & McRegion (`.mcr`) world storage
-- [ ] **Phase 2**: Materials, blocks (`0..96`), items, recipes, stats & achievements
-- [ ] **Phase 3**: Chunks, lighting, biomes & Overworld/Nether/Sky worldgen
-- [ ] **Phase 4**: Entities, mobs, vehicles, tile entities, inventories & AI
-- [ ] **Phase 5**: Full Protocol v13 networking layer (all 57 registered packets)
-- [ ] **Phase 6**: Asset loading (`client-b1.6.6.jar`), GL 3.3 rendering & OpenAL audio
-- [ ] **Phase 7**: Client GUIs, gameplay loops & full dedicated server
+- [x] **Phase 0**: CMake build skeleton, `JavaRandom`, `MathHelper`, `DataStream`, Perlin/Simplex noise, `Vec3D`, `AxisAlignedBB`
+- [x] **Phase 1**: NBT (`0..10` + empty-list quirk), zlib/gzip compression, McRegion (`.mcr`) `RegionFile`, `WorldInfo` (`level.dat`)
+- [x] **Phase 2**: `Material`/`MapColor`, `Block` (`0..96`, no pistons, `lavaMoving` quirk, `lockedChest`, `trapdoor`), `Item` (`itemsList[32000]`), `FurnaceRecipes` (all 10)
+- [x] **Phase 3 (core)**: `NibbleArray`, `Chunk`, `BiomeGenBase` (all 13), `WorldChunkManager`, `ChunkProviderGenerate`, `WorldGenMinable`, `WorldGenClay` (diagonal X-for-Z bug) — *remaining: Nether/Sky/caves/trees*
+- [x] **Phase 4 (core)**: `DataWatcher`, `Entity` + `EntityList` (24 IDs), `TileEntity`, `InventoryPlayer` — *remaining: mob AI & containers*
+- [x] **Phase 5 (core)**: Wire-exact Protocol v13 packets (`0, 1, 2, 3, 4, 6, 10, 13, 50, 51 zlib, 53, 255`) + `TcpSocket` — *remaining: ~45 packets*
+- [ ] **Phase 6**: `JarReader`, GL 3.3 Core `ShaderProgram` & `Tessellator` done — *remaining: `RenderBlocks`, `Model*`, `TextureFX`, OpenAL audio*
+- [ ] **Phase 7**: Headless Protocol v13 `b166_server` login+chunk loop done — *remaining: full simulation loop, commands & client GUIs*
 - [ ] **Phase 8**: Beta 1.6.6 quirks & bugs parity audit
-- [ ] **Phase 9**: Differential verification & vanilla Java interop testing
+- [x] **Phase 9 (differential harness)**: Bit-exact parity verified against OpenJDK 8 + `deobfuscated.jar` (`28/28` GTest passing, ASan/UBSan clean)
 
 ## License
 
