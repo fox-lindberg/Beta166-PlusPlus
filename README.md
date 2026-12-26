@@ -1,34 +1,90 @@
 # Beta166-PlusPlus
 
-A faithful 1:1 **C++20** rewrite of **Minecraft Beta 1.6.6**—both the **client** and **dedicated server**—sharing a common core library with exact **Protocol v13** wire compatibility, McRegion/NBT parity, and full preservation of authentic Beta 1.6.6 quirks and bugs.
+A faithful 1:1 **C++20** rewrite of **Minecraft Beta 1.6.6**—both the **client** (`b166_client`) and **dedicated server** (`b166_server`)—sharing a common core library with exact **Protocol v13** wire compatibility, NBT/McRegion world save parity, and authentic preservation of Beta 1.6.6's quirks and bugs.
 
-> **Note:** This repository contains **no copyrighted Mojang assets, JARs, or decompiled Java source**. The client is designed to load assets at runtime from your own legitimate `client-b1.6.6.jar`.
+> **Note:** This repository contains **no copyrighted Mojang assets, JARs, or decompiled Java source**. When full asset rendering is wired up, the client reads textures/fonts/lang directly from your own `client-b1.6.6.jar`.
 
-## Architecture
+---
 
-- `core/` (`libb166_core.a`) — Java-compatible RNG, `MathHelper`, big-endian `DataStream` (Modified UTF-8 + UTF-16BE), Perlin/Simplex noise, geometry (`Vec3D`, `AxisAlignedBB`), and upcoming NBT/McRegion, registries, worldgen, entities, and Protocol v13 packets.
-- `client/` (`b166_client`) — SDL2 + OpenGL 3.3 Core Profile client, OpenAL Soft + `stb_vorbis` audio.
-- `server/` (`b166_server`) — Headless dedicated server targeting Protocol v13 interoperability with vanilla Java Beta 1.6.6.
-- `tests/` (`b166_tests`) — GTest unit and Java differential parity suite.
+## How to Build & Run
 
-## Build & Test
+### 1. Install dependencies
+You need a **C++20 compiler** (GCC or Clang), **CMake 3.20+**, **Ninja**, and development libraries for `zlib`, `SDL2`, `OpenGL`, `OpenAL`, and `GTest`.
 
-### Requirements
-- CMake 3.20+, Ninja, C++20 compiler (GCC/Clang)
-- `zlib`, `SDL2`, `OpenGL`, `OpenAL`, `GTest`
+- **Arch Linux:**
+  ```bash
+  sudo pacman -S cmake ninja gcc zlib sdl2 openal mesa gtest
+  ```
+- **Ubuntu / Debian:**
+  ```bash
+  sudo apt install cmake ninja-build g++ zlib1g-dev libsdl2-dev libopenal-dev libgl1-mesa-dev libgtest-dev
+  ```
+- **Fedora:**
+  ```bash
+  sudo dnf install cmake ninja-build gcc-c++ zlib-devel SDL2-devel openal-soft-devel mesa-libGL-devel gtest-devel
+  ```
 
+### 2. Clone & build
 ```bash
+git clone https://github.com/fox-lindberg/Beta166-PlusPlus.git
+cd Beta166-PlusPlus
 cmake -S . -B build -G Ninja -DB166_BUILD_TESTS=ON
 cmake --build build
-ctest --test-dir build --output-on-failure
 ```
 
-Optional sanitizer build:
+*(Optional)* Build with AddressSanitizer + UndefinedBehaviorSanitizer:
 ```bash
 cmake -S . -B build-asan -G Ninja -DB166_ASAN=ON -DB166_BUILD_TESTS=ON
 cmake --build build-asan
 ctest --test-dir build-asan --output-on-failure
 ```
+
+### 3. Run the automated test suite
+```bash
+ctest --test-dir build --output-on-failure
+```
+This runs all **28 unit & Java differential parity tests** (RNG, `MathHelper`, `DataStream`, Perlin/Simplex noise, NBT, McRegion `.mcr`, block/item/furnace registries, chunk/biome/worldgen, `DataWatcher`, entities, tile entities, inventory, and Protocol v13 packets).
+
+### 4. Run the dedicated server (`b166_server`)
+Quick sanity check (prints protocol version and exits):
+```bash
+./build/server/b166_server --check
+```
+
+Start the headless TCP server (offline-mode, generates chunk `(0, 0)` on login):
+```bash
+./build/server/b166_server --port 25565 --seed 404
+```
+
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `--check` | off | Print version/protocol info and exit immediately |
+| `--port <num>` | `25565` | TCP port to listen on |
+| `--seed <num>` | `404` | 64-bit world generation seed |
+
+### 5. Run the client (`b166_client`)
+Quick sanity check (no window opened):
+```bash
+./build/client/b166_client --check
+```
+
+Open the SDL2 + OpenGL 3.3 Core window (press **Esc** or close the window to quit):
+```bash
+./build/client/b166_client
+```
+
+> **Current state:** `b166_client` opens a blank GL 3.3 Core window stub while chunk meshing (`RenderBlocks`), textures, and GUIs are still in progress. `b166_server` already handles Protocol v13 `Packet2Handshake` → `Packet1Login` → `Packet6SpawnPosition` → `Packet50PreChunk` → `Packet51MapChunk`.
+
+---
+
+## Project Layout
+
+- `core/` (`libb166_core.a`) — Java-compatible `JavaRandom`, `MathHelper`, big-endian `DataStream`, Perlin/Simplex noise, `Vec3D`, `AxisAlignedBB`, zlib/gzip, NBT (`0..10`), McRegion `.mcr`, `WorldInfo`, `Material`, `Block` (`0..96`), `Item`, `FurnaceRecipes`, `Chunk`, `BiomeGenBase`, `WorldChunkManager`, `ChunkProviderGenerate`, `WorldGenMinable`/`WorldGenClay`, `DataWatcher`, `Entity`, `TileEntity`, `InventoryPlayer`, Protocol v13 `Packet`s, `TcpSocket`.
+- `client/` (`b166_client`) — SDL2 + OpenGL 3.3 Core client (`JarReader`, `ShaderProgram`, `Tessellator`).
+- `server/` (`b166_server`) — Headless Protocol v13 dedicated server.
+- `tests/` (`b166_tests`) — GTest unit tests and bit-exact Java differential parity checks against OpenJDK 8 + Beta 1.6.6 `deobfuscated.jar`.
+
+---
 
 ## Status
 
