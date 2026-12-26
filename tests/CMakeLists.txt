@@ -8,6 +8,7 @@ add_executable(b166_tests
     unit/test_worldgen.cpp
     unit/test_entities_inventory.cpp
     unit/test_packets.cpp
+    unit/test_b166_quirks.cpp
     diff/test_java_differential.cpp
 )
 

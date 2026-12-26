@@ -9,6 +9,7 @@ add_executable(b166_client
     src/assets/JarReader.cpp
     src/gfx/ShaderProgram.cpp
     src/gfx/Tessellator.cpp
+    src/render/ChunkMesher.cpp
 )
 
 target_include_directories(b166_client

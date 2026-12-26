@@ -43,7 +43,7 @@ ctest --test-dir build-asan --output-on-failure
 ```bash
 ctest --test-dir build --output-on-failure
 ```
-This runs all **28 unit & Java differential parity tests** (RNG, `MathHelper`, `DataStream`, Perlin/Simplex noise, NBT, McRegion `.mcr`, block/item/furnace registries, chunk/biome/worldgen, `DataWatcher`, entities, tile entities, inventory, and Protocol v13 packets).
+This runs all **31 unit, quirks & Java differential parity tests** (RNG, `MathHelper`, `DataStream`, Perlin/Simplex noise, NBT, McRegion `.mcr`, block/item/furnace registries, chunk/biome/worldgen, `DataWatcher`, entities, tile entities, inventory, Protocol v13 packets, and Beta 1.6.6 quirks).
 
 ### 4. Run the dedicated server (`b166_server`)
 Quick sanity check (prints protocol version and exits):
@@ -68,12 +68,12 @@ Quick sanity check (no window opened):
 ./build/client/b166_client --check
 ```
 
-Open the SDL2 + OpenGL 3.3 Core window (press **Esc** or close the window to quit):
+Open the interactive 3D SDL2 + OpenGL 3.3 Core viewer (generates a 5×5 grid of real Beta 1.6.6 Overworld chunks with WASD + mouse-look, **Space**/**Shift** up/down, **Esc** to quit):
 ```bash
-./build/client/b166_client
+./build/client/b166_client --seed 404
 ```
 
-> **Current state:** `b166_client` opens a blank GL 3.3 Core window stub while chunk meshing (`RenderBlocks`), textures, and GUIs are still in progress. `b166_server` already handles Protocol v13 `Packet2Handshake` → `Packet1Login` → `Packet6SpawnPosition` → `Packet50PreChunk` → `Packet51MapChunk`.
+> **Current state:** `b166_client` renders real generated Beta 1.6.6 terrain in 3D with directional face shading and linear fog (textures from `client-b1.6.6.jar`, GUIs, and OpenAL audio are next). `b166_server` reads/writes `server.properties` and handles Protocol v13 `Packet2Handshake` → `Packet1Login` → `Packet6SpawnPosition` → `Packet50PreChunk` → `Packet51MapChunk`.
 
 ---
 
@@ -94,10 +94,10 @@ Open the SDL2 + OpenGL 3.3 Core window (press **Esc** or close the window to qui
 - [x] **Phase 3 (core)**: `NibbleArray`, `Chunk`, `BiomeGenBase` (all 13), `WorldChunkManager`, `ChunkProviderGenerate`, `WorldGenMinable`, `WorldGenClay` (diagonal X-for-Z bug) — *remaining: Nether/Sky/caves/trees*
 - [x] **Phase 4 (core)**: `DataWatcher`, `Entity` + `EntityList` (24 IDs), `TileEntity`, `InventoryPlayer` — *remaining: mob AI & containers*
 - [x] **Phase 5 (core)**: Wire-exact Protocol v13 packets (`0, 1, 2, 3, 4, 6, 10, 13, 50, 51 zlib, 53, 255`) + `TcpSocket` — *remaining: ~45 packets*
-- [ ] **Phase 6**: `JarReader`, GL 3.3 Core `ShaderProgram` & `Tessellator` done — *remaining: `RenderBlocks`, `Model*`, `TextureFX`, OpenAL audio*
-- [ ] **Phase 7**: Headless Protocol v13 `b166_server` login+chunk loop done — *remaining: full simulation loop, commands & client GUIs*
-- [ ] **Phase 8**: Beta 1.6.6 quirks & bugs parity audit
-- [x] **Phase 9 (differential harness)**: Bit-exact parity verified against OpenJDK 8 + `deobfuscated.jar` (`28/28` GTest passing, ASan/UBSan clean)
+- [x] **Phase 6 (3D terrain viewer)**: `JarReader`, GL 3.3 Core `ShaderProgram`, `Tessellator`, `ChunkMesher`, live 5×5 3D Overworld viewer w/ WASD + mouse-look — *remaining: texture atlas, `Model*`, `TextureFX`, OpenAL audio*
+- [x] **Phase 7 (server foundation)**: Headless Protocol v13 `b166_server` w/ `PropertyManager` (`server.properties`), login + real chunk stream — *remaining: full simulation loop, commands & client GUIs*
+- [x] **Phase 8 (quirks audit suite)**: `test_b166_quirks.cpp` regression suite verifying authentic Beta 1.6.6 bugs & remnants (`lavaMoving`, no pistons, `lockedChest`, `item.emerald`, food stacks, empty `NBTTagList`, `Vec3D::subtract`, `iceDesert`/`sky`, `WorldGenClay` X-for-Z bug)
+- [x] **Phase 9 (differential harness)**: Bit-exact parity verified against OpenJDK 8 + `deobfuscated.jar` (`31/31` GTest passing, ASan/UBSan clean)
 
 ## License
 

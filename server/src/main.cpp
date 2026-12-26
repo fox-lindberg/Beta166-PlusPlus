@@ -5,6 +5,7 @@
 #include "b166/item/Item.hpp"
 #include "b166/net/Packet.hpp"
 #include "b166/net/TcpSocket.hpp"
+#include "b166/server/PropertyManager.hpp"
 #include "b166/util/Types.hpp"
 #include "b166/world/biome/WorldChunkManager.hpp"
 #include "b166/world/gen/ChunkProviderGenerate.hpp"
@@ -42,6 +43,21 @@ int main(int argc, char** argv) {
         return 0;
     }
 
+    b166::server::PropertyManager props("server.properties");
+    const std::string levelName = props.getString("level-name", "world");
+    const bool onlineMode = props.getBool("online-mode", false);
+    const b166::i32 configuredPort = props.getInt("server-port", static_cast<b166::i32>(port));
+    const std::string seedStr = props.getString("level-seed", std::to_string(seed));
+    props.getInt("max-players", 20);
+    props.getBool("spawn-monsters", true);
+    props.getBool("spawn-animals", true);
+    props.getBool("pvp", true);
+    props.getBool("allow-nether", true);
+    props.save();
+
+    if (port == 25565) port = static_cast<b166::u16>(configuredPort);
+    if (seed == 404LL && !seedStr.empty()) seed = std::atoll(seedStr.c_str());
+
     b166::Block::init();
     b166::Item::init();
     b166::WorldChunkManager wcm(seed);
@@ -53,7 +69,8 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    std::cout << "Listening on port " << port << " (seed=" << seed << ", offline-mode)\n";
+    std::cout << "World='" << levelName << "' listening on port " << port
+              << " (seed=" << seed << ", online-mode=" << (onlineMode ? "true" : "false") << ")\n";
     while (true) {
         b166::net::TcpSocket client = listener.accept();
         if (!client.isValid()) continue;

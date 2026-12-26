@@ -1,6 +1,7 @@
 # Headless Beta 1.6.6 dedicated server executable.
 add_executable(b166_server
     src/main.cpp
+    src/PropertyManager.cpp
 )
 
 target_include_directories(b166_server
